@@ -31,7 +31,7 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
     
     - name: Set up Python
       uses: actions/setup-python@v4
@@ -75,14 +75,14 @@ jobs:
     
     - name: Upload Test Report
       if: always()
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: testrail-report
         path: testrail_report.md
     
     - name: Comment PR with Results
       if: github.event_name == 'pull_request' && always()
-      uses: actions/github-script@v6
+      uses: actions/github-script@v7
       with:
         script: |
           const fs = require('fs');
@@ -94,21 +94,11 @@ jobs:
             body: report
           });
     
-    - name: Notify Slack (optional)
+    - name: Workflow Summary
       if: always()
-      uses: slackapi/slack-github-action@v1.24.0
-      with:
-        webhook-url: ${{ secrets.SLACK_WEBHOOK }}
-        payload: |
-          {
-            "text": "TestRail SDV Validation Complete",
-            "blocks": [
-              {
-                "type": "section",
-                "text": {
-                  "type": "mrkdwn",
-                  "text": "✅ *TestRail Test Runs Created*\nSIL Run: ${{ steps.sil_run.outputs.run_id }}\nHIL Run: ${{ steps.hil_run.outputs.run_id }}\nMIL Run: ${{ steps.mil_run.outputs.run_id }}"
-                }
-              }
-            ]
-          }
+      run: |
+        echo "## TestRail Automation Complete" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "✅ Test runs created for SIL, HIL, and MIL" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "View results: https://sdvdemo.testrail.io" >> $GITHUB_STEP_SUMMARY
